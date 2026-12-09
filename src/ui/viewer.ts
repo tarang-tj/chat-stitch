@@ -1,5 +1,7 @@
-/** Right column: the stitched transcript, with the encryption switch-over marked and search. */
+/** Right column: the stitched transcript, with the encryption switch-over marked, missing media flagged, and search. */
 import { describe, timeOf } from "../exporters";
+import { hasFile } from "../coverage";
+import type { Message } from "../model";
 import { clear, day, h, plural } from "./dom";
 import type { Row } from "./thread-list";
 
@@ -31,7 +33,8 @@ export function renderViewer(root: HTMLElement, row: Row | null, query: string):
     const d = day(m.ts);
     if (!q && !switchShown && lastSource === "dyi" && m.source === "e2ee") {
       switchShown = true;
-      list.append(h("li", { class: "divider switch" }, "Switched to end-to-end encryption here. Messages below come from secure storage."));
+      list.append(h("li", { class: "divider switch" },
+        "Switched to end-to-end encryption here. Messages below come from encrypted storage; the overlap with the Facebook export was removed."));
     }
     lastSource = m.source;
     if (d !== lastDay) {
@@ -40,9 +43,10 @@ export function renderViewer(root: HTMLElement, row: Row | null, query: string):
     }
     list.append(
       h("li", { class: `msg ${m.source}` },
-        h("span", { class: "who" }, m.sender || "Unknown"),
+        h("span", { class: "who" }, m.sender || "Unknown",
+          m.source === "e2ee" ? h("span", { class: "lock", role: "img", "aria-label": "from encrypted storage", title: "From encrypted storage" }, " 🔒") : null),
         h("time", { datetime: m.ts > 0 ? new Date(m.ts).toISOString() : "" }, timeOf(m.ts)),
-        h("span", { class: "body" }, describe(m, false))),
+        h("span", { class: "body" }, describe(m, false), ...missingNotes(m, row))),
     );
   }
   root.append(list);
@@ -51,10 +55,19 @@ export function renderViewer(root: HTMLElement, row: Row | null, query: string):
   }
 }
 
+/** One note per attachment whose file was not in what was loaded. Links (shares) are never files. */
+function missingNotes(m: Message, { index }: Row): HTMLElement[] {
+  if (!index) return [];
+  return m.attachments
+    .filter((a) => a.kind !== "share" && a.uri && !hasFile(index, a.uri))
+    .map((a) => h("span", { class: "missing" }, `Media file missing: ${a.uri!.split("/").pop()}. The reference is kept in the export.`));
+}
+
 function coverageLine({ cov }: Row): HTMLElement {
   const parts: string[] = [];
   if (cov.dyi) parts.push(`Facebook export: ${day(cov.dyi.first)} to ${day(cov.dyi.last)} (${cov.dyi.count})`);
   if (cov.e2ee) parts.push(`Encrypted storage: ${day(cov.e2ee.first)} to ${day(cov.e2ee.last)} (${cov.e2ee.count})`);
   if (cov.mediaReferenced) parts.push(`Media found: ${cov.mediaReferenced - cov.missingMedia} of ${cov.mediaReferenced}`);
+  parts.push("Dates in UTC");
   return h("p", { class: "coverage" }, parts.join(" · "));
 }

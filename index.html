@@ -19,14 +19,37 @@
         <p class="privacy">Runs entirely in this tab. Your messages are never uploaded: the page is built so the browser blocks every network request it could make.</p>
       </header>
 
-      <section id="drop" class="drop" aria-labelledby="pick-heading">
+      <ol class="steps" aria-label="Progress">
+        <li id="step-load" data-state="current" aria-current="step"><span class="step-mark" aria-hidden="true"></span>Load</li>
+        <li id="step-check" data-state="todo"><span class="step-mark" aria-hidden="true"></span>Check</li>
+        <li id="step-keep" data-state="todo"><span class="step-mark" aria-hidden="true"></span>Keep</li>
+      </ol>
+
+      <section id="drop" aria-labelledby="pick-heading">
         <h2 id="pick-heading">1. Load your exports</h2>
-        <p>Load both if you have them. A zip, an unzipped folder, or loose JSON files all work.</p>
-        <div class="pickers">
-          <label class="button">Choose a folder<input id="pick-folder" type="file" webkitdirectory multiple class="visually-hidden" /></label>
-          <label class="button">Choose zip or JSON files<input id="pick-files" type="file" accept=".zip,.json,application/zip,application/json" multiple class="visually-hidden" /></label>
-          <button id="load-sample" type="button" class="secondary">Try invented sample data</button>
+        <p>Load both if you have them. Each part can be a zip, an unzipped folder, or loose JSON files.</p>
+        <div class="slots">
+          <div class="slot" id="slot-dyi">
+            <h3>Facebook export</h3>
+            <p class="muted">"Download your information", JSON format. Holds each chat up to its switch to encryption.</p>
+            <div class="pickers">
+              <label class="button">Choose a folder<input id="pick-dyi-folder" aria-label="Choose a Facebook export folder" type="file" webkitdirectory multiple class="visually-hidden" /></label>
+              <label class="button secondary">Choose zip or JSON files<input id="pick-dyi-files" aria-label="Choose Facebook export zip or JSON files" type="file" accept=".zip,.json,application/zip,application/json" multiple class="visually-hidden" /></label>
+            </div>
+            <p class="slot-status" id="slot-dyi-status">Nothing loaded yet. You can also drop files here.</p>
+          </div>
+          <div class="slot" id="slot-e2ee">
+            <h3><span aria-hidden="true">🔒 </span>Encrypted message storage</h3>
+            <p class="muted">Messenger's secure storage download. Holds the newer, end-to-end encrypted part.</p>
+            <div class="pickers">
+              <label class="button">Choose a folder<input id="pick-e2ee-folder" aria-label="Choose a encrypted message storage folder" type="file" webkitdirectory multiple class="visually-hidden" /></label>
+              <label class="button secondary">Choose zip or JSON files<input id="pick-e2ee-files" aria-label="Choose encrypted message storage zip or JSON files" type="file" accept=".zip,.json,application/zip,application/json" multiple class="visually-hidden" /></label>
+            </div>
+            <p class="slot-status" id="slot-e2ee-status">Nothing loaded yet. You can also drop files here.</p>
+          </div>
         </div>
+        <p class="muted">Files are recognized by what is inside them, so a file in the other slot is still read correctly.
+          <button id="load-sample" type="button" class="secondary">Try invented sample data</button></p>
         <details>
           <summary>Where do I get the two downloads?</summary>
           <ol>
@@ -47,6 +70,7 @@
           <nav id="threads" aria-label="Chats"></nav>
           <article id="viewer" aria-live="polite"></article>
         </div>
+        <dl id="totals" class="totals" aria-label="Totals"></dl>
         <h2>3. Keep it</h2>
         <p>One zip: a Markdown transcript per chat, every message in a CSV, and a JSON archive. Before saving, Chat Stitch reads the CSV and JSON back and compares them with what it loaded.</p>
         <button id="download" type="button">Check and download</button>

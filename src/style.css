@@ -12,6 +12,10 @@
   color: var(--ink);
   background: var(--paper);
   line-height: 1.5;
+  --dyi-bg: #e8f1fb;
+  --dyi-ink: #0b4a8a;
+  --e2ee-bg: #fbefdc;
+  --e2ee-ink: #7a4a00;
 }
 
 body { margin: 0; }
@@ -22,8 +26,32 @@ h2 { font-size: 1.3rem; margin: 28px 0 8px; }
 .privacy { color: var(--ok-ink); font-weight: 600; }
 .muted { color: var(--muted); }
 
-.drop { border: 2px dashed var(--line); border-radius: 10px; padding: 4px 20px 16px; }
-.drop.over { border-color: var(--accent); background: #eef5fc; }
+
+/* Progress rail: Load, Check, Keep. Sticks to the top while scrolling. */
+.steps {
+  position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; list-style: none; margin: 20px 0 0; padding: 10px 0;
+  background: var(--paper); border-bottom: 1px solid var(--line); counter-reset: step;
+}
+.steps li { display: flex; align-items: center; gap: 8px; color: var(--muted); counter-increment: step; }
+.steps li + li::before { content: ""; width: 40px; height: 1px; background: var(--line); margin-right: 8px; }
+.step-mark {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--line); font-size: 0.8rem;
+}
+.step-mark::after { content: counter(step); }
+.steps [data-state="current"] { color: var(--ink); font-weight: 600; }
+.steps [data-state="current"] .step-mark { background: var(--accent); border-color: var(--accent); color: #fff; }
+.steps [data-state="done"] { color: var(--ok-ink); }
+.steps [data-state="done"] .step-mark { background: var(--ok-bg); border-color: var(--ok-ink); }
+.steps [data-state="done"] .step-mark::after { content: "✓"; }
+
+/* Two upload slots, one per download. */
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .slots { grid-template-columns: 1fr; } }
+.slot { border: 2px dashed var(--line); border-radius: 10px; padding: 4px 16px 12px; }
+.slot h3 { margin: 12px 0 4px; font-size: 1.05rem; }
+.slot.over { border-color: var(--accent); background: #eef5fc; }
+.slot-status { font-size: 0.9rem; color: var(--muted); margin: 0; }
 .pickers { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
 .button, button {
   display: inline-block; cursor: pointer; border: 1px solid var(--accent); border-radius: 6px;
@@ -45,8 +73,12 @@ h2 { font-size: 1.3rem; margin: 28px 0 8px; }
 .thread.selected { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .thread-title { font-weight: 600; }
 .thread-meta { font-size: 0.85rem; color: var(--muted); }
-.badge { font-size: 0.75rem; background: #eef1f4; border-radius: 4px; padding: 0 6px; }
-.badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 0.75rem; border-radius: 4px; padding: 0 6px; }
+.tag.dyi { background: var(--dyi-bg); color: var(--dyi-ink); }
+.tag.e2ee { background: var(--e2ee-bg); color: var(--e2ee-ink); }
+.thread-note { font-size: 0.8rem; color: var(--ok-ink); }
+.thread-note.warn { color: var(--warn-ink); }
 
 #viewer { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 16px; min-height: 200px; }
 .coverage { font-size: 0.9rem; color: var(--muted); }
@@ -54,13 +86,19 @@ h2 { font-size: 1.3rem; margin: 28px 0 8px; }
 .ok { background: var(--ok-bg); color: var(--ok-ink); padding: 8px 12px; border-radius: 6px; }
 .messages { list-style: none; padding: 0; margin: 0; max-height: 60vh; overflow: auto; }
 .msg { display: grid; grid-template-columns: 140px 70px 1fr; gap: 8px; padding: 4px 0; border-bottom: 1px solid #f0f2f4; }
-.msg.e2ee .who::after { content: " 🔒"; }
+.missing { display: block; font-size: 0.85rem; color: var(--warn-ink); }
 @media (max-width: 560px) { .msg { grid-template-columns: 1fr; gap: 0; } }
 .who { font-weight: 600; overflow-wrap: anywhere; }
 time { color: var(--muted); font-size: 0.85rem; }
 .body { overflow-wrap: anywhere; }
 .divider { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 10px 0 4px; }
-.divider.switch { color: var(--accent); font-weight: 600; }
+.divider.switch { background: var(--e2ee-bg); color: var(--e2ee-ink); font-weight: 600; border-radius: 6px; margin: 8px 0; padding: 8px 12px; }
+
+/* Totals strip under the chat view. */
+.totals { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.totals div { display: flex; gap: 6px; align-items: baseline; }
+.totals dt { font-weight: 700; }
+.totals dd { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
 table { border-collapse: collapse; margin-top: 10px; width: 100%; font-size: 0.9rem; }
 th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
