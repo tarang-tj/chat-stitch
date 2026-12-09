@@ -132,3 +132,34 @@ describe("second review probes", () => {
   });
 });
 
+
+describe("folder names that change between exports", () => {
+  const shared = { sender_name: "A", timestamp_ms: T, content: "same message" };
+
+  it("joins two exports of one chat even when the thread folder was renamed, and still links storage", () => {
+    const { threads, receipt } = run([
+      dyi("old/messages/inbox/a_1234567890/message_1.json", ["A", "Me"], [shared]),
+      dyi("new/your_facebook_activity/messages/e2ee_cutover/a_eoK-g8wEea/message_1.json", ["A", "Me"], [{ sender_name: "Me", timestamp_ms: T + 9, content: "newer" }, shared]),
+      e2ee("storage/A_1.json", "A_1", ["A", "Me"], [{ senderName: "A", timestamp: T + 99, text: "encrypted" }]),
+    ]);
+    expect(threads).toHaveLength(1);
+    expect(threads[0]!.messages.map((m) => m.text)).toEqual(["same message", "newer", "encrypted"]);
+    expect(receipt.allOk).toBe(true);
+  });
+
+  it("keeps two chats apart when one message was forwarded to both", () => {
+    const { threads } = run([
+      dyi("x/messages/inbox/a_1/message_1.json", ["A", "Me"], [shared]),
+      dyi("x/messages/inbox/group_2/message_1.json", ["A", "B", "Me"], [shared], "Group"),
+    ]);
+    expect(threads).toHaveLength(2);
+  });
+
+  it("keeps two chats with the same members apart when they share no message", () => {
+    const { threads } = run([
+      dyi("x/messages/inbox/g_1/message_1.json", ["A", "B", "Me"], [shared], "Trip"),
+      dyi("x/messages/inbox/g_2/message_1.json", ["A", "B", "Me"], [{ sender_name: "B", timestamp_ms: T + 5, content: "other" }], "Work"),
+    ]);
+    expect(threads).toHaveLength(2);
+  });
+});

@@ -24,7 +24,7 @@ Try it: [tarangj.com/chat-stitch](https://tarangj.com/chat-stitch/) · with inve
 ```
 npm install
 npm run dev
-npm test          # 63 tests: repair, parsing, merge, coverage, exports, read-back, page, review regressions
+npm test          # 66 tests: repair, parsing, merge, coverage, exports, read-back, page, review regressions
 npm run build     # tsc --noEmit, then vite build
 sh scripts/check-build.sh   # build, then confirm the CSP and no source maps
 ```

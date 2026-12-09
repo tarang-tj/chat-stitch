@@ -49,7 +49,7 @@ export function stitch(parts: ThreadPart[], repairsByFile: Map<string, number> =
     u.parts.push(p);
     units.set(id, u);
   }
-  const all = [...units.values()];
+  const all = joinSameChat([...units.values()]);
   const links = linkUnits(all.filter((u) => u.source === "dyi"), all.filter((u) => u.source === "e2ee"));
   const threads: Thread[] = [];
   for (const u of all) {
@@ -59,6 +59,31 @@ export function stitch(parts: ThreadPart[], repairsByFile: Map<string, number> =
     threads.push(merge(u.id, group, repairsByFile));
   }
   return threads.sort((a, b) => lastTs(b) - lastTs(a));
+}
+
+/**
+ * Folder and thread names are not documented as stable between exports, so two groups of the
+ * same format are also joined when they have the same members and share at least one identical
+ * timestamped message: two different chats cannot hold the same message at the same millisecond.
+ * The same-members rule guards against one message forwarded to several chats at once.
+ */
+function joinSameChat(units: Unit[]): Unit[] {
+  const kept: Unit[] = [];
+  for (const u of units) {
+    const people = memberKey(u);
+    const keys = new Set(u.parts.flatMap((p) => p.messages.filter((m) => m.ts > 0).map(fullKey)));
+    const twin = people && keys.size
+      ? kept.find((k) => k.source === u.source && memberKey(k) === people && k.parts.some((p) => p.messages.some((m) => m.ts > 0 && keys.has(fullKey(m)))))
+      : undefined;
+    if (twin) twin.parts.push(...u.parts);
+    else kept.push(u);
+  }
+  return kept;
+}
+
+function memberKey(u: Unit): string {
+  const names = [...new Set(u.parts.flatMap((p) => p.participants))];
+  return names.some((n) => PLACEHOLDER.test(n.trim())) ? "" : participantKey(names);
 }
 
 /** Returns e2ee unit id -> DYI unit id, for unique matches only. */
@@ -77,11 +102,7 @@ function linkUnits(dyi: Unit[], e2ee: Unit[]): Map<string, string> {
       taken.add(ds[0]!.id);
     }
   };
-  const people = (u: Unit) => {
-    const names = [...new Set(u.parts.flatMap((p) => p.participants))];
-    return names.some((n) => PLACEHOLDER.test(n.trim())) ? "" : participantKey(names);
-  };
-  unique(people);
+  unique(memberKey);
   unique((u) => (PLACEHOLDER.test(u.parts[0]?.title.trim() ?? "") ? "" : (u.parts[0]?.title ?? "").normalize("NFC").trim().toLowerCase()));
   return links;
 }
