@@ -17,7 +17,7 @@ describe("page", () => {
   });
 
   it("loads the sample and lists stitched chats with a summary", () => {
-    $("#sample").click();
+    $("#load-sample").click();
     expect($("#results").hidden).toBe(false);
     expect($("#status").textContent).toContain("3 chats, 13 messages kept, 2 overlapping messages removed, 4 garbled fields repaired");
     expect($$(".thread-title").map((e) => e.textContent)).toEqual(["Carol Example", 'Weekend plans, "really"', "Bob Example"]);

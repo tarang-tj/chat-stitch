@@ -86,10 +86,12 @@ drop.addEventListener("drop", (e) => {
   void load(fromFileList(e.dataTransfer?.files ?? null), "Your files");
 });
 
-byId("sample").addEventListener("click", () => {
+function loadSample(): void {
   loadToken++;
   show(parseAll(fullExport(), loadedMedia), "Sample data (invented)");
-});
+}
+
+byId("load-sample").addEventListener("click", loadSample);
 
 byId<HTMLInputElement>("search").addEventListener("input", (e) => {
   query = (e.target as HTMLInputElement).value;
@@ -110,4 +112,4 @@ byId("download").addEventListener("click", () => {
 });
 
 // A shareable demo link: /#sample opens with the invented sample already loaded.
-if (location.hash === "#sample") byId("sample").click();
+if (location.hash === "#sample") loadSample();

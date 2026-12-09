@@ -15,6 +15,8 @@ Chat Stitch:
 
 Nothing leaves the tab. The built page carries a Content Security Policy with `connect-src 'none'`, so the browser itself refuses any network request.
 
+![Chat Stitch with the invented sample loaded: three chats, one stitched across both exports, with the switch to encryption marked](docs/screenshot.png)
+
 Try it: [tarangj.com/chat-stitch](https://tarangj.com/chat-stitch/) · with invented sample data: [tarangj.com/chat-stitch/#sample](https://tarangj.com/chat-stitch/#sample)
 
 ## Develop
