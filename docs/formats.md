@@ -31,9 +31,10 @@ Strings are UTF-8 bytes written as Latin-1 escapes ("Ã¤" for "ä"). Messages a
 ## How Chat Stitch merges them
 
 - Format is detected by shape, so profile and settings JSON in the same download is skipped.
-- Parts are grouped by each export's own thread identity: the DYI thread folder, or the secure-storage thread name without its `_N` suffix.
+- Parts are grouped by each export's own thread identity: the DYI thread folder name (the same in every download of that chat), or the secure-storage thread name without its `_N` suffix. DYI files picked loose, with no thread folder, are grouped by title and members, so two different `message_1.json` files stay apart.
 - A DYI chat and a secure-storage chat are linked only when the match is unique: first by participant set (names normalized to NFC, case-insensitive), then by title, for storage files that leave the account owner out. Ambiguous matches and chats with deleted accounts ("Facebook user") stay separate.
-- A message is overlap only when the same sender, millisecond time, text and attachment count appear in both formats. The DYI copy is kept. Repeats within one format are kept, and messages with an unknown time are never treated as overlap.
+- A message is overlap only when the same sender, millisecond time, text and attachment count appear in both formats. The DYI copy is kept. Messages with an unknown time are never treated as overlap.
+- The same chat loaded from two downloads of the same format (an older and a newer export) is merged: each identical message (same sender, time, text, attachment file names, unsent flag and call length) is kept as many times as the one download holding the most copies of it, so a message really sent twice stays twice even when a download splits it across part files. The newest download's copies are kept (newest by its latest message), and every dropped copy is counted as overlap.
 - Times under 10^11 are read as seconds; missing, negative or impossible times show as "unknown time".
 - DYI repair applies only to DYI text; secure storage is already real Unicode.
 
@@ -46,6 +47,9 @@ If either fails, the zip is not offered.
 ## Known limits
 
 - If a chat's members changed between the two downloads, the halves are not linked; the older half shows a warning saying so.
+- Two different secure-storage chats with the same thread name (two people with the same name) are grouped as one chat.
+- When the same chat is loaded twice, reactions are not compared; the newest download's reactions are kept.
+- A DYI file counts as part of a thread folder only when it is named `message_N.json`; renamed copies (`message_1 (1).json`) are grouped by title and members.
 - Overlap matching is exact to the millisecond. If the two downloads ever disagree on a time, both copies are kept and show in the counts.
 - Zip files are read into memory, and exports are built on the main thread. For very large accounts, unzip first and choose the folder; only JSON is read, media is only listed.
 - Not yet run against a real export from a real account. The tests use invented data in the documented shapes (`src/sample.ts`), plus one regression test per code-review finding.

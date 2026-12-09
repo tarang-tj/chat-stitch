@@ -8,7 +8,7 @@ Chat Stitch:
 
 - **Merges** both downloads into one conversation per chat, oldest first, and marks where the chat switched to encryption.
 - **Repairs** the garbled accents and emoji in Facebook's JSON ("HÃ¤sti" becomes "Hästi").
-- **Removes the overlap** between the two downloads, without dropping messages you really sent twice.
+- **Removes the overlap** between the two downloads, and the repeats when you load the same chat from an older and a newer download, without dropping messages you really sent twice.
 - **Warns** when a chat is only half there: an encrypted chat with no secure-storage file, storage with no older history, or photos the messages point to that were not in what you loaded.
 - **Exports** one zip: a Markdown transcript per chat, every message in a CSV that opens cleanly in Excel, and a JSON archive.
 - **Reads the exports back** before saving and compares every chat's message count and fingerprint. If anything differs, the download is held back.
@@ -24,7 +24,7 @@ Try it: [tarangj.com/chat-stitch](https://tarangj.com/chat-stitch/) · with inve
 ```
 npm install
 npm run dev
-npm test          # 53 tests: repair, parsing, merge, coverage, exports, read-back, page, review regressions
+npm test          # 63 tests: repair, parsing, merge, coverage, exports, read-back, page, review regressions
 npm run build     # tsc --noEmit, then vite build
 sh scripts/check-build.sh   # build, then confirm the CSP and no source maps
 ```
